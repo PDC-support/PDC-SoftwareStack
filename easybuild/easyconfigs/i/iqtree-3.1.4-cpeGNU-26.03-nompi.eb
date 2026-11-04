@@ -1,0 +1,71 @@
+# Updated to v2.1.3 by
+# R.QIAO <rob.qiao@flinders.edu.au>
+# DeepThought, Flinders University
+# Updates: Petr Král (INUITS) - steven.vandenbrande@kuleuven.be
+
+easyblock = 'CMakeMake'
+
+name = 'iqtree'
+version = '3.1.4'
+versionsuffix = '-nompi'
+
+# HTTPS is not working
+homepage = 'http://www.iqtree.org/'
+whatis = [
+    'Description: Efficient phylogenomic software by maximum likelihood',
+]
+description = """
+The IQ-TREE software was created as the successor of IQPNNI and TREE-PUZZLE
+(thus the name IQ-TREE). IQ-TREE was motivated by the rapid accumulation of
+phylogenomic data, leading to a need for efficient phylogenomic software that
+can handle a large amount of data and provide more complex models of sequence
+evolution. To this end, IQ-TREE can utilize multicore computers and distributed
+parallel computing to speed up the analysis. IQ-TREE automatically performs
+checkpointing to resume an interrupted analysis.
+
+As input IQ-TREE accepts all common sequence alignment formats including PHYLIP,
+FASTA, Nexus, Clustal and MSF. As output IQ-TREE will write a self-readable report
+file (name suffix .iqtree), a NEWICK tree file (.treefile) which can be visualized
+by tree viewer programs such as FigTree, Dendroscope or iTOL.
+
+NOTE: This version of IQ-TREE is installed without support for MPI.
+"""
+
+toolchain = {'name': 'cpeGNU', 'version': '26.03'}
+# Including 'usempi' will take precedence and override IQTREE_FLAGS and produces only 'iqtree-mpi' binary
+
+sources = [{
+    'filename': 'v%(version)s.tar.xz',
+    'git_config': {
+        'url': 'https://github.com/iqtree',
+        'repo_name': 'iqtree3',
+        'tag': 'v%(version)s',
+        'recursive': True,
+    }
+}]
+#checksums = ['3e77cc49d2cc834ab5816935f7b6891b6ca6fe8827521cfb25436f3e79ed10ed']
+
+builddependencies = [
+    ('cmake', '4.0.1','',True),
+    ('eigen', '3.4.0','',True),
+    ('boost', '1.90.0'),
+]
+dependencies = [
+    ('zlib', '1.3.1','',True),
+    ('lsd2', '2.4.1','',True),
+]
+
+configopts = ' -DIQTREE_FLAGS=omp -DUSE_LSD2=ON '
+
+sanity_check_paths = {
+    'files': ['bin/iqtree3'],
+    'dirs': [],
+}
+
+sanity_check_commands = [
+    "iqtree3 --help",
+    "mkdir -p $TMPDIR/test-omp",
+    "cd $TMPDIR/test-omp && cp -a %(installdir)s/example.phy . && iqtree3 -s example.phy -redo",
+]
+
+moduleclass = 'bio'
