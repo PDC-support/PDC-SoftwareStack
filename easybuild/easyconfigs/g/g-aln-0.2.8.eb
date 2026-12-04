@@ -1,0 +1,35 @@
+# @author: Henric Zazzi
+
+easyblock = 'CMakeMake'
+
+name = 'g-aln'
+version = '0.2.8'
+
+homepage = 'https://github.com/bilalbioinfo/galn'
+
+description = """
+G-ALN is a GPU implementation of BWA-aln and its indexing algorithm that produces byte-identical results while significantly improving performance. 
+More information at https://github.com/bilalbioinfo/galn
+"""
+
+toolchain = SYSTEM
+
+source_urls = ['https://github.com/bilalbioinfo/galn/archive']
+sources = [V_VERSION_TAR_GZ]
+
+configopts = '-DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=90'
+
+builddependencies = [
+    ('cmake', '4.1.2'),
+    ('cudatoolkit', '25.9_13.0')
+]
+
+installopts = ''
+install_cmd = "mkdir -p %(installdir)s/bin && cp galn %(installdir)s/bin/"
+
+sanity_check_paths = {
+    'files': ['bin/galn'],
+    'dirs': [],
+}
+
+moduleclass = 'bio'
